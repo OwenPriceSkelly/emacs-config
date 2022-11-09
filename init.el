@@ -9,7 +9,7 @@
        doom-dashboard             ; a nifty splash screen for Emacs
        ;; ligatures               ; ligatures and symbols to make your code pretty again
        hl-todo                    ; highlight TODO/FIXME/NOTE/DEPRECATED/HACK/REVIEW
-       hydra
+       ;; hydra
        modeline                   ; snazzy, Atom-inspired modeline, plus API
        nav-flash                  ; blink the current line after jumping
        ophints                    ; highlight the region an operation acts on
@@ -58,6 +58,7 @@
        ;;grammar                  ; tasing grammar mistake every you make
 
        :tools
+       tree-sitter
        debugger ;; +lsp                         ; FIXME stepping through code, to help you add bugs
        ;; docker
        ;; ein                     ; tame Jupyter notebooks with emacs
@@ -106,7 +107,7 @@
             ;; +pomodoro           ; be fruitful with the tomato technique
             ;; +journal
             +jupyter)             ; ipython/jupyter support for babel
-       (python +lsp) ;; +pyright  ; beautiful is better than ugly ;
+       (python +lsp +tree-sitter) ;; +pyright  ; beautiful is better than ugly ;
        rest                       ; Emacs as a REST client
        scheme                     ; a fully conniving family of lisps
        (sh +fish)
