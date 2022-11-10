@@ -107,7 +107,9 @@
             ;; +pomodoro           ; be fruitful with the tomato technique
             ;; +journal
             +jupyter)             ; ipython/jupyter support for babel
-       (python +lsp +tree-sitter) ;; +pyright  ; beautiful is better than ugly ;
+       (python +lsp
+               +tree-sitter
+               +poetry) ;; +pyright  ; beautiful is better than ugly ;
        rest                       ; Emacs as a REST client
        scheme                     ; a fully conniving family of lisps
        (sh +fish)
