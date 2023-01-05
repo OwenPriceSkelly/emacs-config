@@ -14,7 +14,9 @@
   :recipe (:host github :repo "org-roam/org-roam-ui" :files ("*.el" "out"))
   :pin "5ac74960231db0bf7783c2ba7a19a60f582e91ab")
 
-(package! solaire-mode :disable t)
+(package! org-transclusion)
+
+;; (package! solaire-mode :disable t)
 
 ;; prefer builtin flymake with eglot
 (if (modulep! :tools lsp +eglot)
@@ -26,5 +28,9 @@
     (unpin! eglot)
   (unpin! lsp-mode lsp-ui))
 
+(package! numpydoc :pin "5120feaa6e3f03fd72cb11c23df1583ec74bb1df")
+(package! ipython-shell-send :pin "0faed86faff02a361f23ce5fc923d0e9b09bb2da")
 
 (unpin! doom-themes org-roam)
+
+

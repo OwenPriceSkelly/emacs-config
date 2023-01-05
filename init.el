@@ -59,9 +59,9 @@
 
        :tools
        tree-sitter
-       debugger ;; +lsp                         ; FIXME stepping through code, to help you add bugs
+       (debugger +lsp) ;; +lsp                         ; FIXME stepping through code, to help you add bugs
        ;; docker
-       ;; ein                     ; tame Jupyter notebooks with emacs
+       ein                     ; tame Jupyter notebooks with emacs
        (eval +overlay)            ; run code, run (also, repls)
        lookup ; helps you navigate your code and documentation ...or in Dash docsets locally
        ;; (lsp +eglot)
@@ -107,9 +107,12 @@
             ;; +pomodoro           ; be fruitful with the tomato technique
             ;; +journal
             +jupyter)             ; ipython/jupyter support for babel
+       (json +tree-sitter)
        (python +lsp
                +tree-sitter
-               +poetry) ;; +pyright  ; beautiful is better than ugly ;
+               +poetry
+               ;; +pyright
+               ) ;;   ; beautiful is better than ugly ;
        rest                       ; Emacs as a REST client
        scheme                     ; a fully conniving family of lisps
        (sh +fish)
@@ -144,7 +147,7 @@
        ;;purescript               ; javascript, but functional
        ;;qt                       ; the 'cutest' gui framework ever
        (racket +lsp +xp)                   ; a DSL for DSLs
-       ;;rst                      ; ReST in peace
+       rst                      ; ReST in peace
        ;;ruby                     ; 1.step {|i| p "Ruby is #{i.even? ? 'love' : 'life'}"}
        ;; (rust +lsp)             ; Fe2O3.unwrap().unwrap().unwrap().unwrap()
        ;;scala                    ; java, but good
@@ -157,6 +160,7 @@
        ;;notmuch
        ;;(wanderlust +gmail)
        :app
+       everywhere
        ;;calendar
        ;;irc                      ; how neckbeards socialize
        ;;(rss +org)               ; emacs as an RSS reader

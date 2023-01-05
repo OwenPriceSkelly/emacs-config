@@ -23,14 +23,15 @@ When I split windows, I usually want to go to that window immediately
 afterwards. I like the defaults from the popups module except for the size,
 which cuts things off a little short.
 
-Also, disable line numbers since I never use them for movement commands; text
-objects/avy/ snipe is usually faster
+Also, relative line numbers since I never use them for movement commands
+otherwise; text objects/avy/ snipe is usually faster, but moving up and down
+e.g. =10 j / 10 k= is still easy.
 #+BEGIN_SRC emacs-lisp
 (setq which-key-side-window-location 'bottom
       which-key-sort-order 'which-key-key-order-alpha
       which-key-max-description-length nil
 
-      display-line-numbers-type 'relative
+      display-line-numbers-type t ;; 'relative
       evil-split-window-below t
       evil-vsplit-window-right t
 
@@ -53,7 +54,7 @@ objects/avy/ snipe is usually faster
              :ttl    5))
 #+END_SRC
 *** package: solaire-mode
-Note: currently disabled in ~packages.el~
+Note: currently disabled in ~packages.el~, just don't like it that much.
 #+BEGIN_SRC emacs-lisp :lexical yes
 ;; (use-package! solaire-mode
 ;;   :init
@@ -314,7 +315,7 @@ Lifted nearly verbatim from https://tecosaur.github.io/emacs-config/config.html#
 There are only a few shortcuts I'd want to use from the dashboard.
 #+BEGIN_SRC emacs-lisp :lexical yes
 (setq doom--initial-load-path (get 'load-path 'initial-value))
-(add-hook! +doom-dashboard-mode (hl-line-mode -1))
+;; (add-hook! +doom-dashboard-mode (hl-line-mode -1))
 (setq! +doom-dashboard-name "*dashboard*" )
 (defun +my/doom-dashboard-widget-loaded ()
   (insert
@@ -466,9 +467,7 @@ holding on to eglot options in case I switch back.
 **** Fix: f-strings in python mode not inserting close quotation mark
 #+BEGIN_SRC emacs-lisp
 (after! python
-  (sp-local-pair '(python-mode) "f\"" "\"" :post-handlers '(:add sp-python-fix-tripple-quotes))
-  (setq +python-ipython-repl-args '("-i" "--no-color-info" ;; "--simple-prompt"
-                                    )))
+  (sp-local-pair '(python-mode) "f\"" "\"" :post-handlers '(:add sp-python-fix-tripple-quotes)))
 #+END_SRC
 **** Python LSP integration
 Tbh I'm not super happy with any of the lsp options for python (especially
@@ -478,14 +477,46 @@ ipython repl, when all of these are supposedly the same jedi backend.
 #+BEGIN_SRC emacs-lisp
 (after! (python (:or eglot lsp-mode))
   (after! eglot
-       (add-to-list 'eglot-server-programs
-                    `(python-mode . ("/Users/owen/Library/Python/3.10/bin/pylsp"))) ;; trying https://github.com/python-lsp/python-lsp-server, a fork of the palantir one
+    (add-to-list 'eglot-server-programs
+                 `(python-mode . ("/Users/owen/Library/Python/3.10/bin/pylsp"))) ;; trying https://github.com/python-lsp/python-lsp-server, a fork of the palantir one
     )
-  (after! lsp-mode
-    (setq! lsp-pyls-plugins-pycodestyle-ignore "E501")
-    ;;(add-to-list 'lsp-enabled-clients '(python-mode . '(pylsp)))
-    (add-to-list 'lsp-disabled-clients '(python-mode . '(mspyls pyright jedi)))))
+  ;; (after! lsp-mode
+  ;;   ;; (setq! lsp-pyls-plugins-pycodestyle-ignore "E501")
+  ;;   (add-to-list 'lsp-enabled-clients '(python-mode . '(pylsp)))
+  ;;   (add-to-list 'lsp-disabled-clients '(python-mode . '(mspyls pyright jedi))))
+  )
+
+;; assumes we're using lsp-mode not eglot
+;; TODO analogous eglot config, if necessary
+;; (use-package! poetry
+;;       :hook
+;;       (python-mode . (lambda () (when (poetry-venv-exist-p)
+;;                                   (setq-local lsp-pylsp-server-command '("poetry" "run" "pylsp"))
+;;                                   (poetry-venv-workon)))))
 #+END_SRC
+***** dir-locals for pylsp with poetry:
+#+begin_example emacs-lisp
+;; /<project using poetry>/.dir-locals.el
+((lsp-mode . ((lsp-pylsp-server-command '("poetry" "run" "pylsp")))))
+#+end_example
+
+**** ipython repl
+#+begin_src emacs-lisp
+(use-package! ipython-shell-send
+  :after python
+  :config
+  (setq +python-ipython-command '("ipython" "-i" "--simple-prompt") ;;"--no-color-info"
+        python-shell-completion-native-enable nil)
+  (set-repl-handler! 'python-mode #'+python/open-ipython-repl
+    :persist t
+    :send-region #'ipython-shell-send-region
+    :send-buffer #'ipython-shell-send-buffer))
+;; (after! python
+;;   (setq python-shell-interpreter (executable-find "ipython")
+;;         python-shell-completion-native-enable nil
+;;         python-shell-interpreter-args "-i --simple-prompt" ))
+#+end_src
+
 *** OCaml
 #+BEGIN_SRC emacs-lisp
 (after! utop
@@ -568,7 +599,7 @@ See also: [[#org-1][org keybindings]]
   ;; :hook (org-mode . writeroom-mode)
   ;; :hook (org-mode . auto-fill-mode)
   :config
-  (add-hook! org-mode (hl-line-mode -1))
+  ;; (add-hook! org-mode (hl-line-mode -1))
   (set-company-backend! '(org-mode org-roam-mode)
     'company-capf)
   ;; basic settings
@@ -651,11 +682,11 @@ that.
 See also: org-roam keybindings below
 #+BEGIN_SRC emacs-lisp :lexical yes
 (defun +my/org-init-roam-h ()
-    "(NOT CURRENTLY USED)
+  "(NOT CURRENTLY USED)
 Setup `org-roam' but don't immediately initialize its database.
 Instead, initialize it when it will be actually needed. "
-    (letf! ((#'org-roam-db-sync #'ignore))
-      (org-roam-db-autosync-enable)))
+  (letf! ((#'org-roam-db-sync #'ignore))
+    (org-roam-db-autosync-enable)))
 (use-package! org-roam
   :defer t
   :commands (org-roam-dailies-goto-previous-note
@@ -691,7 +722,10 @@ Instead, initialize it when it will be actually needed. "
                                                                                             ;; "#+setupfile: setup.org\n"
                                                                                             "* Notes: \n"
                                                                                             "* Etc: \n"))
-                                      :unnarrowed t)))
+                                      :unnarrowed t))
+        org-roam-dailies-capture-templates `(("d" "default" entry "* %?" :target (file+head "%<%Y-%m-%d-%a>.org" ,(concat "#+title: %<%Y-%m-%d (%A)>\n"
+                                                                                                                          "* AM: \n"
+                                                                                                                          "* PM: \n")))))
   :config
   (setq org-roam-verbose t
         org-roam-mode-section-functions (list #'org-roam-backlinks-section
@@ -731,6 +765,21 @@ Instead, initialize it when it will be actually needed. "
           org-roam-ui-follow t
           org-roam-ui-update-on-save t
           org-roam-ui-open-on-start t))
+***** package: org-transclusion
+#+begin_src emacs-lisp :lexical yes
+(use-package! org-transclusion
+  :after org
+  :commands (org-transclusion-mode
+             org-transclusion-add
+             org-transclusion-live-sync-start
+             org-transclusion-refresh
+             org-transclusion-add-all
+             org-transclusion-remove
+             org-transclusion-open-source
+             org-transclusion-move-to-source
+             org-transclusion-make-from-link))
+#+end_src
+
 *** markdown
 #+BEGIN_SRC emacs-lisp :lexical yes
 (setq +markdown-compile-functions '(+markdown-compile-pandoc
@@ -738,6 +787,26 @@ Instead, initialize it when it will be actually needed. "
                                     +markdown-compile-markdown
                                     +markdown-compile-multimarkdown))
 #+END_SRC
+*** docstrings
+**** COMMENT package: docstr
+#+begin_src emacs-lisp :lexical yes
+(use-package! docstr
+  :init (setq docstr-key-support t)
+  :hook (python-mode . docstr-mode)
+  :custom (docstr-python-style 'numpy)
+  :commands docstr-mode)
+#+end_src
+**** package: numpydoc.el
+#+BEGIN_SRC emacs-lisp :lexical yes
+
+(use-package! numpydoc
+  :after python
+  :commands numpydoc-generate
+  :config
+  (map! :map python-mode-map :localleader
+        :desc "generate docstring" "d" #'numpydoc-generate))
+#+end_src
+
 * Keybindings
 Best-organized section of my config by far. Some of these are from transitioning
 from spacemacs, but most of them are newer; the ~map!~ macro is easily one of my
@@ -813,19 +882,40 @@ Highlights:
 #+END_SRC
 
 ** leader
-#+BEGIN_SRC emacs-lisp :lexical yes
+*** buffers and files
+#+begin_src emacs-lisp :lexical yes
 (map! :leader
       :desc "Search project" "/" #'+default/search-project
       :desc "Visual expand" "v" #'er/expand-region
       :desc "Switch buffer" "," #'switch-to-buffer
 
-      (:prefix ("w" . "window")
-       :desc "Switch to last window" "w"    #'evil-window-mru)
-
       (:prefix ("b" . "buffer")
        :desc "Fallback buffer"        "h"   #'+doom-dashboard/open
        :desc "Messages buffer"        "m"   #'view-echo-area-messages
        :desc "ibuffer (other window)" "I"   #'ibuffer-other-window)
+
+      (:prefix ("f" . "file")
+       :desc "find file new window"   "F"   #'find-file-other-window)
+
+      (:when (modulep! :completion vertico)
+       (:prefix ("s" . "search")
+        :desc "imenu (multi)" "i" #'consult-imenu-multi))
+
+      (:when (modulep! :emacs undo +tree)
+       :desc "Undo tree"              "U"   #'undo-tree-visualize)
+
+
+      :desc "M-x"                "SPC" #'execute-extended-command)
+
+
+#+end_src
+*** ui - windows, frames, etc
+#+BEGIN_SRC emacs-lisp :lexical yes
+
+(map! :leader
+
+      (:prefix ("w" . "window")
+       :desc "Switch to last window" "w"    #'evil-window-mru)
 
 
       (:prefix ("f" . "file")
@@ -837,15 +927,10 @@ Highlights:
 
 
       (:prefix ("t"  "toggle")
-       ;; :desc "toggle writeroom hook"  "W" (cmd! (if (memq 'writeroom-mode org-mode-hook) (add-hook! org-mode :remove #'writeroom-mode) (add-hook! org-mode :append #'writeroom-mode)))
-
        :desc "toggle fullscreen" "F" #'toggle-frame-fullscreen
        :desc "toggle maximized" "M" #'toggle-frame-maximized
        :desc "toggle hl-line mode" "h" (cmd! (hl-line-mode (if hl-line-mode -1 +1)))
        :desc "toggle decorated"  "d" (cmd! (set-frame-parameter nil 'undecorated (not (frame-parameter nil 'undecorated)))))
-
-      (:when (modulep! :emacs undo +tree)
-       :desc "Undo tree"              "U"   #'undo-tree-visualize)
 
       (:when (modulep! :ui treemacs)
        :desc "Project sidebar"        "0"   #'+treemacs/toggle)
@@ -856,77 +941,94 @@ Highlights:
         :desc "Previous workspace"   "TAB"  #'+workspace/other
         :desc "Forward frame"        "f"    #'+evil/next-frame
         :desc "Backward frame"       "F"    #'+evil/previous-frame))
+      )
+#+END_SRC
+*** notes
+#+begin_src emacs-lisp :lexical yes
+(map! :leader
+      (:prefix ("n" . "notes")
+               "d" nil
+               "t" nil)) ;; unbind deft, todo
+(map! :leader
+      (:prefix ("n" . "notes")
+       :desc "roam buffer"        "r"  #'org-roam
+       :desc "random note"        "R"  #'org-roam-node-random
+       :desc "find"               "n"  #'org-roam-node-find
+       :desc "insert"             "i"  #'org-roam-node-insert
+       :desc "mathpix screenshot" "m"  #'mathpix-screenshot
 
-      :desc "M-x"                "SPC" #'execute-extended-command)
+       (:prefix ("d" . "dailies")
+        :desc "today's note"       "t"  #'org-roam-dailies-goto-today
+        :desc "tomorrow's note"    "T"  #'org-roam-dailies-goto-tomorrow
+        :desc "yesterday's note"   "Y"  #'org-roam-dailies-goto-yesterday)
 
+       (:prefix ("t" . "transclusion")
+                          "t" #'org-transclusion-mode
+                          "a" #'org-transclusion-add
+                          "A" #'org-transclusion-add-all
+                          "l" #'org-transclusion-make-from-link)
 
-(after! evil-easymotion
-  (map! :leader
+       (:prefix ( "g" . "graph")
+        ;; :desc "server view"       "s"  (cmd! (unless org-roam-server-mode
+        ;;                                        (org-roam-server-mode))
+        ;;                                      (browse-url
+        ;;                                       (url-recreate-url
+        ;;                                        (url-generic-parse-url
+        ;;                                         (concat "http://" org-roam-server-host ":" (int-to-string org-roam-server-port))))))
+        :desc "graph all"   "g"  #'org-roam-graph
+        ;; :desc "graph connected" "c" (cmd!! #'org-roam-graph '(4)) ;; NOTE: C-u SPC n g g does this
+        )))
+#+end_src
+
+*** misc package-specific
+#+BEGIN_SRC emacs-lisp :lexical yes
+(map! :leader
+      (:after evil-easymotion
         :desc "jump" "j" evilem-map)
-  (map! :leader
+      (:after evil-easymotion ;; todo - redundancy still necessary?
         :prefix "j"
         "j" #'evil-avy-goto-char-2
-        "m" #'+ivy/jump-list
+        "o" #'+vertico/jump-list
         "l" #'evil-avy-goto-line
-        "i" #'consult-imenu))
-(after! lsp-mode
-  (map! :leader
-        :prefix "j"
-        "i" #'lsp-ui-imenu))
+        "i" #'consult-imenu
+        (:after lsp-mode
+         "i" #'lsp-ui-imenu)))
 #+END_SRC
 
 ** local
 *** org
 #+BEGIN_SRC emacs-lisp :lexical yes
 (after! org
+  (map! :map org-mode-map :localleader "t" nil) ;; unbind for transclusion
   (map! :map org-mode-map
         :localleader
         :desc "Sort"                     "S" #'org-sort
         :desc "preview LaTeX fragments"  "L" #'org-latex-preview
-        :desc "toggle pretty-mode"   "p" #'+org-pretty-mode)
+        :desc "toggle pretty-mode"   "p" #'+org-pretty-mode
+        :desc "toggle transclusion" "C-t" #'org-transclusion-mode
+        (:prefix ("t" . "transclusion")
+                 "t" #'org-transclusion-mode
+                 "a" #'org-transclusion-add
+                 "A" #'org-transclusion-add-all
+                 "l" #'org-transclusion-make-from-link
+                 "e" #'org-transclusion-live-sync-start
+                 "g" #'org-transclusion-refresh
+                 "d" #'org-transclusion-remove
+                 "P" #'org-transclusion-promote-subtree
+                 "D" #'org-transclusion-demote-subtree
+                 "O" #'org-transclusion-open-source
+                 "o" #'org-transclusion-move-to-source))
+  (map! :after org-transclusion
+        :map org-transclusion-live-sync-map
+        :nv "ZZ" #'org-transclusion-live-sync-exit
+        :nv "p" #'org-transclusion-live-sync-paste
+        :i "s-v" #'org-transclusion-live-sync-paste)
+
   (after! evil-org  ;; HACK - something funny w/ doom electric module, maybe? see org module's evil-org use package map! config
     (map! :map evil-org-mode-map
           :i [return]   #'org-return
           :i "RET"      #'org-return)))
 #+END_SRC
-
-*** org-roam
-#+begin_src emacs-lisp :lexical yes
-(map! :leader
-      :prefix ("n" . "notes")
-      :desc "roam buffer"        "r"  #'org-roam
-      :desc "random note"        "R"  #'org-roam-node-random
-      :desc "find"               "n"  #'org-roam-node-find
-      :desc "insert"             "i"  #'org-roam-node-insert
-      :desc "mathpix screenshot" "m"  #'mathpix-screenshot
-      (:prefix ( "g" . "graph")
-       ;; :desc "server view"       "s"  (cmd! (unless org-roam-server-mode
-       ;;                                        (org-roam-server-mode))
-       ;;                                      (browse-url
-       ;;                                       (url-recreate-url
-       ;;                                        (url-generic-parse-url
-       ;;                                         (concat "http://" org-roam-server-host ":" (int-to-string org-roam-server-port))))))
-       :desc "graph all"   "g"  #'org-roam-graph
-       ;; :desc "graph connected" "c" (cmd!! #'org-roam-graph '(4)) ;; NOTE: C-u SPC n g g does this
-       ))
-(after! org-roam
-  (map!
-   :leader
-   :prefix ("n" . "notes")
-   (:prefix ("d" . "by date")
-         :desc "Goto previous note" "b" #'org-roam-dailies-goto-previous-note
-         :desc "Goto date"          "d" #'org-roam-dailies-goto-date
-         :desc "Capture date"       "D" #'org-roam-dailies-capture-date
-         :desc "Goto next note"     "f" #'org-roam-dailies-goto-next-note
-         :desc "Goto tomorrow"      "m" #'org-roam-dailies-goto-tomorrow
-         :desc "Capture tomorrow"   "M" #'org-roam-dailies-capture-tomorrow
-         :desc "Capture today"      "n" #'org-roam-dailies-capture-today
-         :desc "Goto today"         "t" #'org-roam-dailies-goto-today
-         :desc "Capture today"      "T" #'org-roam-dailies-capture-today
-         :desc "Goto yesterday"     "y" #'org-roam-dailies-goto-yesterday
-         :desc "Capture yesterday"  "Y" #'org-roam-dailies-capture-yesterday
-         :desc "Find directory"     "-" #'org-roam-dailies-find-directory)))
-#+end_src
 *** python
 #+BEGIN_SRC emacs-lisp :lexical yes
 (map! :map python-mode-map
