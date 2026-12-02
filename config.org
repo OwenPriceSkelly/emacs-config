@@ -1,20 +1,47 @@
 #+title: Literate Config
-* Contents :TOC_2:
+* Contents :TOC_3:
 - [[#ui][UI]]
   - [[#general-appearancedisplay][General appearance/display]]
+    - [[#misc--popups][Misc. & popups]]
+    - [[#package-solaire-mode][package: solaire-mode]]
   - [[#frame-setup][Frame setup]]
   - [[#theme][Theme]]
+    - [[#set-theme][Set theme]]
+    - [[#disable-embedded-block-background][Disable embedded block background]]
+    - [[#set-theme-across-system][Set theme across system]]
   - [[#font][Font]]
+    - [[#package-mixed-pitch-mode][package: mixed-pitch-mode]]
   - [[#dashboard][Dashboard]]
+    - [[#ascii-art-terminal-only][ASCII-art (terminal only)]]
+    - [[#splash-image-currently-unused][Splash image (currently unused)]]
+    - [[#shortcuts-icons][Shortcuts, icons]]
 - [[#editor][Editor]]
   - [[#general][General]]
+    - [[#chatgpt-integration-currently-unused][chatGPT integration (currently unused)]]
+    - [[#version-control-merge-hydra][version control (merge hydra)]]
   - [[#programming][Programming]]
+    - [[#lsp][LSP]]
+    - [[#lisp][lisp]]
+    - [[#python][python]]
+    - [[#ocaml][OCaml]]
+    - [[#c][C]]
   - [[#plaintext][Plaintext]]
+    - [[#org][org]]
+    - [[#markdown][markdown]]
 - [[#keybindings][Keybindings]]
   - [[#leader-key--variables][leader key / variables]]
+    - [[#evil-snipeevil-easymotionavy][evil-snipe/evil-easymotion/avy]]
   - [[#top-level][top-level]]
+    - [[#tab-and-jump-list][[tab] and jump-list]]
+    - [[#multiedit][multiedit]]
   - [[#leader][leader]]
+    - [[#buffers-and-files][buffers and files]]
+    - [[#ui---windows-frames-etc][ui - windows, frames, etc]]
+    - [[#notes][notes]]
+    - [[#misc-package-specific][misc package-specific]]
   - [[#local][local]]
+    - [[#org-1][org]]
+    - [[#python-1][python]]
 
 * UI
 ** General appearance/display
@@ -23,9 +50,10 @@ When I split windows, I usually want to go to that window immediately
 afterwards. I like the defaults from the popups module except for the size,
 which cuts things off a little short.
 
-Also, relative line numbers since I never use them for movement commands
-otherwise; text objects/avy/ snipe is usually faster, but moving up and down
-e.g. =10 j / 10 k= is still easy.
+I go between true and relative line numbers - often dislike true numbers for
+movement, since text objects/avy/ snipe is much cleaner than e.g. =859 gg= to go
+to line 859, but relative movement by lines up and down like =10 j / 10 k=  is as
+easy as anything else.
 #+BEGIN_SRC emacs-lisp
 (setq which-key-side-window-location 'bottom
       which-key-sort-order 'which-key-key-order-alpha
@@ -37,12 +65,6 @@ e.g. =10 j / 10 k= is still easy.
 
       doom-modeline-persp-name t
       doom-modeline-major-mode-icon t)
-
-;; (global-display-fill-column-indicator-mode)
-
-(after! ivy-posframe
-  (setf (alist-get t ivy-posframe-display-functions-alist)
-        #'ivy-posframe-display-at-frame-top-center))
 
 
 (setq! +popup-defaults
@@ -88,23 +110,31 @@ changing ~+override-theme~ to nil will have this snippet will choose randomly
 from a selection of light themes or dark themes, depending on the time of day.
 Usually I just stick with one of the gruvboxes though.
 #+BEGIN_SRC emacs-lisp :lexical yes
-(let* ((+override-theme 'doom-gruvbox)
-       (hour (caddr (decode-time nil))))
-  (setq! ;doom-gruvbox-dark-variant 'soft
-         ;doom-gruvbox-light-variant 'soft
-         doom-theme                (or +override-theme
-                                       (if (<= 8 hour 16) 'doom-gruvbox-light
-                                         'doom-gruvbox))))
+(setq!
+ ;; doom-gruvbox-dark-variant "hard"
+ doom-theme 'doom-gruvbox)
+
+;; (custom-set-faces!
+;;   '(font-lock-string-face :foreground ,(doom-color 'dark-green)))
+
+
+;; (let* ((+override-theme 'doom-gruvbox)
+;;        (hour (caddr (decode-time nil))))
+;;   (setq! ;doom-gruvbox-dark-variant 'soft
+;;          ;doom-gruvbox-light-variant 'soft
+;;          doom-theme                (or +override-theme
+;;                                        (if (<= 8 hour 16) 'doom-gruvbox-light
+;;                                          'doom-gruvbox))))
 #+END_SRC
 
 *** Disable embedded block background
 I don't love the way that embedded blocks look in e.g. this config.
 #+BEGIN_SRC emacs-lisp :lexical yes
-(doom-themes-set-faces nil
-  '(org-block-begin-line :background nil)
-  '(org-quote :background nil)
-  '(org-block :background nil)
-  '(org-block-end-line :background nil))
+;; (doom-themes-set-faces nil
+;;   '(org-block-begin-line :background nil)
+;;   '(org-quote :background nil)
+;;   '(org-block :background nil)
+;;   '(org-block-end-line :background nil))
 #+END_SRC
 *** Set theme across system
 Only for linux, Requires a ~pip install pywal~ and ~imagemagick~. When theme changes, update the
@@ -205,111 +235,111 @@ When starting up in a terminal: Modified `doom-dashboard-widget-banner' with
       (insert (make-string (or (cdr +doom-dashboard-banner-padding) 0) 10)))
     ))
 #+END_SRC
-*** Splash image
+*** Splash image (currently unused)
 Lifted nearly verbatim from https://tecosaur.github.io/emacs-config/config.html#splash-screen
 #+BEGIN_SRC emacs-lisp
-(defvar fancy-splash-image-template
-  (expand-file-name "img/blackhole-lines-template.svg" doom-private-dir)
-  "Default template svg used for the splash image, with substitutions from ")
-(defvar fancy-splash-image-nil
-  (expand-file-name "img/transparent-pixel.png" doom-private-dir)
-  "An image to use at minimum size, usually a transparent pixel")
+;; (defvar fancy-splash-image-template
+;;   (expand-file-name "img/blackhole-lines-template.svg" doom-private-dir)
+;;   "Default template svg used for the splash image, with substitutions from ")
+;; (defvar fancy-splash-image-nil
+;;   (expand-file-name "img/transparent-pixel.png" doom-private-dir)
+;;   "An image to use at minimum size, usually a transparent pixel")
 
-(setq fancy-splash-sizes
-      `((:height 500 :min-height 50 :padding (0 . 2) :template ,(expand-file-name "img/blackhole-lines-0.svg" doom-private-dir))
-        (:height 440 :min-height 42 :padding (1 . 2) :template ,(expand-file-name "img/blackhole-lines-0.svg" doom-private-dir))
-        (:height 400 :min-height 38 :padding (1 . 3) :template ,(expand-file-name "img/blackhole-lines-0.svg" doom-private-dir))
-        (:height 350 :min-height 36 :padding (1 . 1) :template ,(expand-file-name "img/blackhole-lines-0.svg" doom-private-dir))
-        (:height 300 :min-height 34 :padding (1 . 1) :template ,(expand-file-name "img/blackhole-lines-0.svg" doom-private-dir))
-        (:height 250 :min-height 32 :padding (1 . 1) :template ,(expand-file-name "img/blackhole-lines-0.svg" doom-private-dir))
-        (:height 200 :min-height 30 :padding (1 . 1) :template ,(expand-file-name "img/blackhole-lines-0.svg" doom-private-dir))
-        (:height 100 :min-height 24 :padding (1 . 1) :template ,(expand-file-name "img/emacs-e-template.svg" doom-private-dir))
-        (:height 0   :min-height 0  :padding (0 . 0) :file ,fancy-splash-image-nil)))
+;; (setq fancy-splash-sizes
+;;       `((:height 500 :min-height 50 :padding (0 . 2) :template ,(expand-file-name "img/blackhole-lines-0.svg" doom-private-dir))
+;;         (:height 440 :min-height 42 :padding (1 . 2) :template ,(expand-file-name "img/blackhole-lines-0.svg" doom-private-dir))
+;;         (:height 400 :min-height 38 :padding (1 . 3) :template ,(expand-file-name "img/blackhole-lines-0.svg" doom-private-dir))
+;;         (:height 350 :min-height 36 :padding (1 . 1) :template ,(expand-file-name "img/blackhole-lines-0.svg" doom-private-dir))
+;;         (:height 300 :min-height 34 :padding (1 . 1) :template ,(expand-file-name "img/blackhole-lines-0.svg" doom-private-dir))
+;;         (:height 250 :min-height 32 :padding (1 . 1) :template ,(expand-file-name "img/blackhole-lines-0.svg" doom-private-dir))
+;;         (:height 200 :min-height 30 :padding (1 . 1) :template ,(expand-file-name "img/blackhole-lines-0.svg" doom-private-dir))
+;;         (:height 100 :min-height 24 :padding (1 . 1) :template ,(expand-file-name "img/emacs-e-template.svg" doom-private-dir))
+;;         (:height 0   :min-height 0  :padding (0 . 0) :file ,fancy-splash-image-nil)))
 
-(defvar fancy-splash-sizes
-  `((:height 500 :min-height 50 :padding (0 . 2))
-    (:height 440 :min-height 42 :padding (1 . 4))
-    (:height 330 :min-height 35 :padding (1 . 3))
-    (:height 200 :min-height 30 :padding (1 . 2))
-    (:height 0   :min-height 0  :padding (0 . 0) :file ,fancy-splash-image-nil))
-  "list of plists with the following properties
-  :height the height of the image
-  :min-height minimum `frame-height' for image
-  :padding `+doom-dashboard-banner-padding' to apply
-  :template non-default template file
-  :file file to use instead of template")
+;; (defvar fancy-splash-sizes
+;;   `((:height 500 :min-height 50 :padding (0 . 2))
+;;     (:height 440 :min-height 42 :padding (1 . 4))
+;;     (:height 330 :min-height 35 :padding (1 . 3))
+;;     (:height 200 :min-height 30 :padding (1 . 2))
+;;     (:height 0   :min-height 0  :padding (0 . 0) :file ,fancy-splash-image-nil))
+;;   "list of plists with the following properties
+;;   :height the height of the image
+;;   :min-height minimum `frame-height' for image
+;;   :padding `+doom-dashboard-banner-padding' to apply
+;;   :template non-default template file
+;;   :file file to use instead of template")
 
-(defvar fancy-splash-template-colours
-  '(("$colour1" . keywords) ("$colour2" . type) ("$colour3" . base5) ("$colour4" . base8))
-  "list of colour-replacement alists of the form (\"$placeholder\" . 'theme-colour) which applied the template")
+;; (defvar fancy-splash-template-colours
+;;   '(("$colour1" . keywords) ("$colour2" . type) ("$colour3" . base5) ("$colour4" . base8))
+;;   "list of colour-replacement alists of the form (\"$placeholder\" . 'theme-colour) which applied the template")
 
-(unless (file-exists-p (expand-file-name "theme-splashes" doom-cache-dir))
-  (make-directory (expand-file-name "theme-splashes" doom-cache-dir) t))
+;; (unless (file-exists-p (expand-file-name "theme-splashes" doom-cache-dir))
+;;   (make-directory (expand-file-name "theme-splashes" doom-cache-dir) t))
 
-(defun fancy-splash-filename (theme-name height)
-  (expand-file-name (concat (file-name-as-directory "theme-splashes")
-                            (symbol-name doom-theme)
-                            "-" (number-to-string height) ".svg")
-                    doom-cache-dir))
+;; (defun fancy-splash-filename (theme-name height)
+;;   (expand-file-name (concat (file-name-as-directory "theme-splashes")
+;;                             (symbol-name doom-theme)
+;;                             "-" (number-to-string height) ".svg")
+;;                     doom-cache-dir))
 
-(defun fancy-splash-clear-cache ()
-  "Delete all cached fancy splash images"
-  (interactive)
-  (delete-directory (expand-file-name "theme-splashes" doom-cache-dir) t)
-  (message "Cache cleared!"))
+;; (defun fancy-splash-clear-cache ()
+;;   "Delete all cached fancy splash images"
+;;   (interactive)
+;;   (delete-directory (expand-file-name "theme-splashes" doom-cache-dir) t)
+;;   (message "Cache cleared!"))
 
-(defun fancy-splash-generate-image (template height)
-  "Read TEMPLATE and create an image if HEIGHT with colour substitutions as  ;described by `fancy-splash-template-colours' for the current theme"
-  (with-temp-buffer
-    (insert-file-contents template)
-    (re-search-forward "$height" nil t)
-    (replace-match (number-to-string height) nil nil)
-    (dolist (substitution fancy-splash-template-colours)
-      (beginning-of-buffer)
-      (while (re-search-forward (car substitution) nil t)
-        (replace-match (doom-color (cdr substitution)) nil nil)))
-    (write-region nil nil
-                  (fancy-splash-filename (symbol-name doom-theme) height) nil nil)))
+;; (defun fancy-splash-generate-image (template height)
+;;   "Read TEMPLATE and create an image if HEIGHT with colour substitutions as  ;described by `fancy-splash-template-colours' for the current theme"
+;;   (with-temp-buffer
+;;     (insert-file-contents template)
+;;     (re-search-forward "$height" nil t)
+;;     (replace-match (number-to-string height) nil nil)
+;;     (dolist (substitution fancy-splash-template-colours)
+;;       (beginning-of-buffer)
+;;       (while (re-search-forward (car substitution) nil t)
+;;         (replace-match (doom-color (cdr substitution)) nil nil)))
+;;     (write-region nil nil
+;;                   (fancy-splash-filename (symbol-name doom-theme) height) nil nil)))
 
-(defun fancy-splash-generate-images ()
-  "Perform `fancy-splash-generate-image' in bulk"
-  (dolist (size fancy-splash-sizes)
-    (unless (plist-get size :file)
-      (fancy-splash-generate-image (or (plist-get size :file)
-                                       (plist-get size :template)
-                                       fancy-splash-image-template)
-                                   (plist-get size :height)))))
+;; (defun fancy-splash-generate-images ()
+;;   "Perform `fancy-splash-generate-image' in bulk"
+;;   (dolist (size fancy-splash-sizes)
+;;     (unless (plist-get size :file)
+;;       (fancy-splash-generate-image (or (plist-get size :file)
+;;                                        (plist-get size :template)
+;;                                        fancy-splash-image-template)
+;;                                    (plist-get size :height)))))
 
-(defun ensure-theme-splash-images-exist (&optional height)
-  (unless (file-exists-p (fancy-splash-filename
-                          (symbol-name doom-theme)
-                          (or height
-                              (plist-get (car fancy-splash-sizes) :height))))
-    (fancy-splash-generate-images)))
+;; (defun ensure-theme-splash-images-exist (&optional height)
+;;   (unless (file-exists-p (fancy-splash-filename
+;;                           (symbol-name doom-theme)
+;;                           (or height
+;;                               (plist-get (car fancy-splash-sizes) :height))))
+;;     (fancy-splash-generate-images)))
 
-(defun get-appropriate-splash ()
-  (let ((height (frame-height)))
-    (cl-some (lambda (size) (when (>= height (plist-get size :min-height)) size))
-             fancy-splash-sizes)))
+;; (defun get-appropriate-splash ()
+;;   (let ((height (frame-height)))
+;;     (cl-some (lambda (size) (when (>= height (plist-get size :min-height)) size))
+;;              fancy-splash-sizes)))
 
-(setq fancy-splash-last-size nil)
-(setq fancy-splash-last-theme nil)
-(defun set-appropriate-splash (&optional frame)
-  (let ((appropriate-image (get-appropriate-splash)))
-    (unless (and (equal appropriate-image fancy-splash-last-size)
-                 (equal doom-theme fancy-splash-last-theme)))
-    (unless (plist-get appropriate-image :file)
-      (ensure-theme-splash-images-exist (plist-get appropriate-image :height)))
-    (setq fancy-splash-image
-          (or (plist-get appropriate-image :file)
-              (fancy-splash-filename (symbol-name doom-theme) (plist-get appropriate-image :height))))
-    (setq +doom-dashboard-banner-padding (plist-get appropriate-image :padding))
-    (setq fancy-splash-last-size appropriate-image)
-    (setq fancy-splash-last-theme doom-theme)
-    (+doom-dashboard-reload)))
+;; (setq fancy-splash-last-size nil)
+;; (setq fancy-splash-last-theme nil)
+;; (defun set-appropriate-splash (&optional frame)
+;;   (let ((appropriate-image (get-appropriate-splash)))
+;;     (unless (and (equal appropriate-image fancy-splash-last-size)
+;;                  (equal doom-theme fancy-splash-last-theme)))
+;;     (unless (plist-get appropriate-image :file)
+;;       (ensure-theme-splash-images-exist (plist-get appropriate-image :height)))
+;;     (setq fancy-splash-image
+;;           (or (plist-get appropriate-image :file)
+;;               (fancy-splash-filename (symbol-name doom-theme) (plist-get appropriate-image :height))))
+;;     (setq +doom-dashboard-banner-padding (plist-get appropriate-image :padding))
+;;     (setq fancy-splash-last-size appropriate-image)
+;;     (setq fancy-splash-last-theme doom-theme)
+;;     (+doom-dashboard-reload)))
 
-(add-hook 'window-size-change-functions #'set-appropriate-splash)
-(add-hook 'doom-load-theme-hook #'set-appropriate-splash)
+;; (add-hook 'window-size-change-functions #'set-appropriate-splash)
+;; (add-hook 'doom-load-theme-hook #'set-appropriate-splash)
 #+END_SRC
 *** Shortcuts, icons
 There are only a few shortcuts I'd want to use from the dashboard.
@@ -336,7 +366,7 @@ There are only a few shortcuts I'd want to use from the dashboard.
                      (float-time (time-subtract (current-time) before-init-time))))))
 (setq! +doom-dashboard-menu-sections
        '(("Reload last session"
-          :icon (all-the-icons-octicon "history" :face 'doom-dashboard-menu-title)
+          :icon (nerd-icons-octicon "nf-oct-history" :face 'doom-dashboard-menu-title)
           :when (cond ((require 'persp-mode nil t)
                        (file-exists-p (expand-file-name persp-auto-save-fname persp-save-dir)))
                       ((require 'desktop nil t)
@@ -344,16 +374,16 @@ There are only a few shortcuts I'd want to use from the dashboard.
           :face (:inherit (doom-dashboard-menu-title bold))
           :action doom/quickload-session)
          ("Open random note"
-          :icon (all-the-icons-octicon "book" :face 'doom-dashboard-menu-title)
+          :icon (nerd-icons-octicon "nf-oct-book" :face 'doom-dashboard-menu-title)
           :action org-roam-random-note)
          ("Recently opened files"
-          :icon (all-the-icons-octicon "file-text" :face 'doom-dashboard-menu-title)
+          :icon (nerd-icons-octicon "nf-oct-file" :face 'doom-dashboard-menu-title)
           :action recentf-open-files)
          ("Open project"
-          :icon (all-the-icons-octicon "repo" :face 'doom-dashboard-menu-title)
+          :icon (nerd-icons-octicon "nf-oct-repo" :face 'doom-dashboard-menu-title)
           :action projectile-switch-project)
          ("Open private configuration"
-          :icon (all-the-icons-octicon "tools" :face 'doom-dashboard-menu-title)
+          :icon (nerd-icons-octicon "nf-oct-tools" :face 'doom-dashboard-menu-title)
           :when (file-directory-p doom-private-dir)
           :action doom/open-private-config))
 
@@ -382,6 +412,9 @@ Completion and the 'inner/around line' text objects here.
 
 ;;   (map! :map iedit-occurrence-keymap-default
 ;;         "M-D" nil))
+(after! corfu
+  (setq corfu-preview-current nil
+        +corfu-want-ret-to-confirm t))
 
 (after! company
   (setq completion-ignore-case t
@@ -394,21 +427,115 @@ Completion and the 'inner/around line' text objects here.
 ;;   :after evil)
 (after! vertico
   (setq +vertico-company-completion-styles '(flex orderless basic partial-completion)))
-(after! consult
-  (consult-customize
-   consult-ripgrep consult-git-grep consult-grep
-   consult-bookmark consult-recent-file
-   +default/search-project +default/search-project-for-symbol-at-point
-   +default/search-other-project
-   +vertico/search-symbol-at-point +vertico/jump-list
-   +default/search-cwd +default/search-other-cwd
-   +default/search-notes-for-symbol-at-point consult--source-bookmark
-   :preview-key (list (kbd "C-SPC") :debounce 0.5 'any))
+;; (after! consult
+;;   (consult-customize
+;;    consult-ripgrep consult-git-grep consult-grep
+;;    consult-bookmark consult-recent-file
+;;    +default/search-project +default/search-project-for-symbol-at-point
+;;    +default/search-other-project
+;;    +vertico/search-symbol-at-point +vertico/jump-list
+;;    +default/search-cwd +default/search-other-cwd
+;;    +default/search-notes-for-symbol-at-point consult--source-bookmark
+;;    :preview-key (list (kbd "C-SPC") :debounce 0.5 'any))
 
-  (map! :leader
-        (:prefix ("s" . "search")
-         :desc "jump to symbol (workspace)" "I" #'consult-imenu-multi)))
+;;   (map! :leader
+;;         (:prefix ("s" . "search")
+;;          :desc "jump to symbol (workspace)" "I" #'consult-imenu-multi)))
 #+END_SRC
+*** chatGPT integration (currently unused)
+#+begin_src emacs-lisp :lexical yes
+;; (use-package! gptel
+;;   :config
+;;   (setq! gptel-api-key (getenv "CHATGPT_API_KEY")
+;;          gptel-model "gpt-4")
+;;   (defvar +quick-ask-gpt--history nil)
+;;   (defun +quick-ask-gpt (prompt)
+;;     ;; Make the function interactive and capable of taking user input.
+;;     (interactive
+;;      (let ((user-input (read-string "Ask ChatGPT: " nil '+quick-ask-gpt--history)) ; Prompt the user for input.
+;;            ;; Check if there is an active region. If so, capture its text.
+;;            (region-text (if (use-region-p)
+;;                             ;; If there's an active region, append its text to the user input.
+;;                             (concat "\n " ; newline to separate user input from the region text.
+;;                                     (buffer-substring-no-properties (region-beginning) (region-end)))
+;;                           "")))         ; If no active region, append nothing.
+;;        ;; Return the concatenated prompt as a list to match the interactive specification.
+;;        (list (concat user-input region-text))))
+;;     (when (string= prompt "") (user-error "A prompt is required")) ;; Check to ensure the prompt is not empty. Make the request to the API using the constructed prompt.
+;;     (gptel-request prompt
+;;       :callback
+;;       (lambda (response info)
+;;         (if (not response)
+;;             (message "+quick-ask-gpt failed with message: %s" (plist-get info :status)) ; Display an error message.
+;;           ;; If there is a response, process it.
+;;           (let ((buf (get-buffer-create "*ChatGPT*"))) ; get/create a buffer
+;;             (with-current-buffer buf
+;;               (let ((inhibit-read-only t))
+;;                 (erase-buffer)       ; Clear any existing content in the buffer.
+;;                 (insert response)    ; Insert the new response.
+;;                 (special-mode))) ; Set the buffer to `special-mode` for read-only content with some additional features.
+;;             ;; Use Doom Emacs's popup management system to display the buffer in a popup window.
+;;             (+popup-buffer buf))))))
+;;   (set-popup-rule! "^\\*ChatGPT\\*$"
+;;     :side 'left
+;;     :size .3333
+;;     :quit t
+;;     :ttl nil
+;;     :select t)
+
+;;   (map! :leader
+;;         (:prefix ("G" . "gptel")
+;;          :desc "Quick ask gpt" "q" #'+quick-ask-gpt
+;;          :desc "gptel" "G" #'gptel)))
+#+end_src
+
+*** version control (merge hydra)
+#+begin_src emacs-lisp :lexical yes
+(use-package smerge-mode
+  :commands smerge-mode
+  :init
+  (defun sm-try-smerge ()
+    (save-excursion
+      (goto-char (point-min))
+      (when (re-search-forward "^<<<<<<< " nil t)
+  	(smerge-mode 1))))
+  (add-hook 'find-file-hook 'sm-try-smerge t)
+
+  :config
+  (defhydra hydra-smerge (:color pink
+                          :hint nil
+                          :pre (smerge-mode 1)
+                          ;; Disable `smerge-mode' when quitting hydra if
+                          ;; no merge conflicts remain.
+                          :post (smerge-auto-leave))
+    "
+^Move^       ^Keep^               ^Diff^                 ^Other^
+^^-----------^^-------------------^^---------------------^^-------
+_n_ext       _b_ase               _<_: upper/base        _C_ombine
+_p_rev       _u_pper              _=_: upper/lower       _r_esolve
+^^           _l_ower              _>_: base/lower        _k_ill current
+^^           _a_ll                _R_efine
+^^           _RET_: current       _E_diff
+"
+    ("n" smerge-next)
+    ("p" smerge-prev)
+    ("b" smerge-keep-base)
+    ("u" smerge-keep-upper)
+    ("l" smerge-keep-lower)
+    ("a" smerge-keep-all)
+    ("RET" smerge-keep-current)
+    ("\C-m" smerge-keep-current)
+    ("<" smerge-diff-base-upper)
+    ("=" smerge-diff-upper-lower)
+    (">" smerge-diff-base-lower)
+    ("R" smerge-refine)
+    ("E" smerge-ediff)
+    ("C" smerge-combine-with-next)
+    ("r" smerge-resolve)
+    ("k" smerge-kill-current)
+    ("q" nil "cancel" :color blue)))
+#+end_src
+
 ** Programming
 *** LSP
 lsp-mode is noticeably faster (for python, anyways) than eglot as of the most recent release,
@@ -419,9 +546,12 @@ holding on to eglot options in case I switch back.
   (if (modulep! :tools lsp +eglot)
       (use-package! eglot
         :commands (eglot eglot-ensure)
-        :hook (csharp-mode . eglot-ensure)
+        :hook
+        (((csharp-mode python-mode) . eglot-ensure)
+         )
         :config
         (setq eglot-send-changes-idle-time 0.01)
+        ;(add-to-list 'eglot-server-programs '(python-mode . ("" "ruff" "server")))
         ;; TODO: keybinds for shutdown/reconnect
         ;;(add-to-list 'eglot-ignored-server-capabilites :documentHighlightProvider)
         )
@@ -442,6 +572,7 @@ holding on to eglot options in case I switch back.
             lsp-ui-peek-list-width 60
             lsp-ui-peek-peek-height 25)
       (lsp-ui-doc-enable t))))
+
 #+END_SRC
 - Note:
   the highlighting on hover can be too slow sometimes to keep up with some
@@ -464,49 +595,56 @@ holding on to eglot options in case I switch back.
   (lispyville-set-key-theme))
 #+END_SRC
 *** python
+**** formatting
+#+begin_src emacs-lisp
+(after! (python aphelia)
+  (setq-hook! '(python-mode-hook python-ts-mode-hook) +format-with 'ruff))
+#+end_src
 **** Fix: f-strings in python mode not inserting close quotation mark
 #+BEGIN_SRC emacs-lisp
 (after! python
   (sp-local-pair '(python-mode) "f\"" "\"" :post-handlers '(:add sp-python-fix-tripple-quotes)))
 #+END_SRC
 **** Python LSP integration
+
+Highly recommend installing the LSP server using pipx
+
 Tbh I'm not super happy with any of the lsp options for python (especially
 compared to e.g. ccls, which is finicky to set up but extremely slick once it
 is). Genuinely unsure why the best completion I've tried is just out-of-box
-ipython repl, when all of these are supposedly the same jedi backend.
+ipython repl, when all of these are supposedly the same backend.
 #+BEGIN_SRC emacs-lisp
-(after! (python (:or eglot lsp-mode))
-  (after! eglot
-    (add-to-list 'eglot-server-programs
-                 `(python-mode . ("/Users/owen/Library/Python/3.10/bin/pylsp"))) ;; trying https://github.com/python-lsp/python-lsp-server, a fork of the palantir one
-    )
+(after! (python eglot)
+  (add-to-list 'eglot-server-programs
+               '(python-mode . ("uv" "run" "--with" "pyright" "pyright-langserver" "--stdio")))
+
   ;; (after! lsp-mode
   ;;   ;; (setq! lsp-pyls-plugins-pycodestyle-ignore "E501")
   ;;   (add-to-list 'lsp-enabled-clients '(python-mode . '(pylsp)))
   ;;   (add-to-list 'lsp-disabled-clients '(python-mode . '(mspyls pyright jedi))))
   )
-
-;; assumes we're using lsp-mode not eglot
-;; TODO analogous eglot config, if necessary
-;; (use-package! poetry
-;;       :hook
-;;       (python-mode . (lambda () (when (poetry-venv-exist-p)
-;;                                   (setq-local lsp-pylsp-server-command '("poetry" "run" "pylsp"))
-;;                                   (poetry-venv-workon)))))
 #+END_SRC
 ***** dir-locals for pylsp with poetry:
 #+begin_example emacs-lisp
-;; /<project using poetry>/.dir-locals.el
-((lsp-mode . ((lsp-pylsp-server-command '("poetry" "run" "pylsp")))))
+;; contents of ~/.dir-locals.el
+
+((python-mode
+  . ((eglot-workspace-configuration
+      . (:pylsp (:plugins (:jedi_completion (:include_params t
+                                             :fuzzy t)
+                           :pylint (:enabled :json-false)))))))
+ ;; (go-mode . ((eglot-workspace-configuration . (:gopls (:usePlaceholders t)))))
+)
 #+end_example
 
 **** ipython repl
+always complains about missing readline on macos without the python-shell-completion-native-enable bit.
 #+begin_src emacs-lisp
 (use-package! ipython-shell-send
   :after python
   :config
-  (setq +python-ipython-command '("ipython" "-i" "--simple-prompt") ;;"--no-color-info"
-        python-shell-completion-native-enable nil)
+  (setq +python-ipython-command '("ipython" "-i" "--simple-prompt" "--no-color-info")
+        python-shell-completion-native-enable t)
   (set-repl-handler! 'python-mode #'+python/open-ipython-repl
     :persist t
     :send-region #'ipython-shell-send-region
@@ -515,6 +653,13 @@ ipython repl, when all of these are supposedly the same jedi backend.
 ;;   (setq python-shell-interpreter (executable-find "ipython")
 ;;         python-shell-completion-native-enable nil
 ;;         python-shell-interpreter-args "-i --simple-prompt" ))
+#+end_src
+**** debugger (requires debugpy for lsp-debugging)
+this worked:
+: pipx inject python-language-server debugpy
+#+begin_src emacs-lisp :lexical yes
+(after! dap-mode
+  (setq dap-python-debugger 'debugpy))
 #+end_src
 
 *** OCaml
@@ -539,51 +684,9 @@ me about missing headers with OpenMP
 ;;                        :resourceDir (cdr (doom-call-process "clang" "-print-resource-dir"))))))
 ;; (set-eglot-client! 'cc-mode '("ccls" "--init={\"index\": {\"threads\": 3}, \"clang\": {\"extraArgs\": [\"-isystem\", \"-isystem/Library/Developer/CommandLineTools/usr/include/c++/v1\", \"-isystem/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/include\", \"-isystem/usr/local/include\", \"-isystem/opt/local/include/libomp\", \"-L/opt/local/lib/libomp\"], \"resourceDir\": \"/Library/Developer/CommandLineTools/usr/lib/clang/12.0.0\"}}"))
 ;;;
-(add-to-list '+format-on-save-enabled-modes 'c-mode :append) ;; this confusingly is needed to disable formatting on save.
+; (add-to-list '+format-on-save-enabled-modes 'c-mode :append) ;; this confusingly is needed to disable formatting on save.
 #+END_SRC
-*** Julia
-#+begin_src emacs-lisp
-(after! (eglot eglot-jl)
-  (setq eglot-jl-language-server-project "~/.julia/environments/v1.7"
-        eglot-connect-timeout 60))
 
-(after! (julia-mode lsp-julia)
-  (add-hook! 'julia-mode-hook
-    (setq-local lsp-enable-folding t
-                lsp-folding-range-limit 100)) )
-
-(after! (org emacs-jupyter)
-  (setq org-babel-default-header-args:jupyter-julia '((:async . "yes")
-                                                      (:session . "jl")
-                                                      (:kernel . "julia-1.7"))))
-(after! lsp-mode
-  (lsp-register-client
-   (make-lsp-client :new-connection (lsp-tramp-connection '+my/lsp-julia-tramp-command)
-                    :major-modes '(julia-mode ess-julia-mode)
-                    :server-id 'julia-ls-remote
-                    :remote? t
-                    :multi-root t)))
-#+end_src
-
-
-*** Go
-Taken from https://github.com/golang/tools/blob/master/gopls/doc/emacs.md
-#+begin_src emacs-lisp
-(after! (go eglot project)
-  (defun project-find-go-module (dir)
-    (when-let ((root (locate-dominating-file dir "go.mod")))
-      (cons 'go-module root)))
-
-  (cl-defmethod project-root ((project (head go-module)))
-    (cdr project))
-
-  (add-hook 'project-find-functions #'project-find-go-module)
-
-  (setq-default eglot-workspace-configuration
-                '((:gopls .
-                   ((staticcheck . t)
-                    (matcher . "CaseSensitive"))))))
-#+end_src
 ** Plaintext
 *** org
 Mostly aesthetic changes to org.
@@ -651,26 +754,26 @@ See also: [[#org-1][org keybindings]]
 
 ***** package: org-superstar
 #+BEGIN_SRC emacs-lisp
-(use-package! org-superstar ; "prettier" bullets
-  :hook (org-mode . org-superstar-mode)
-  :config
-  (setq org-superstar-headline-bullets-list '("☰" "☱" "☳" "☷" "☶" "☴")  ;; '("#")
-        org-superstar-prettify-item-bullets t
-        org-superstar-item-bullet-alist
-        '((?* . ?»)
-          (?+ . ?»)
-          (?- . ?›))
-        org-superstar-special-todo-items nil))
+; (use-package! org-superstar ; "prettier" bullets
+  ; :hook (org-mode . org-superstar-mode)
+  ; :config
+  ; (setq org-superstar-headline-bullets-list '("☰" "☱" "☳" "☷" "☶" "☴")  ;; '("#")
+        ; org-superstar-prettify-item-bullets t
+        ; org-superstar-item-bullet-alist
+        ; '((?* . ?»)
+          ; (?+ . ?»)
+          ; (?- . ?›))
+        ; org-superstar-special-todo-items nil))
 #+END_SRC
 ***** package: org-noter
 #+BEGIN_SRC emacs-lisp :lexical yes
-(use-package! org-noter
-  :defer t
-  :config
-  (map! :map org-noter-notes-mode-map
-        :n [ret] #'org-noter-sync-current-note)
-  (map! :map org-noter-doc-mode-map
-        :n [ret] #'org-noter-sync-current-page-or-chapter))
+;; (use-package! org-noter
+;;   :defer t
+;;   :config
+;;   (map! :map org-noter-notes-mode-map
+;;         :n [ret] #'org-noter-sync-current-note)
+;;   (map! :map org-noter-doc-mode-map
+;;         :n [ret] #'org-noter-sync-current-page-or-chapter))
 
 #+END_SRC
 ***** package: org-roam
@@ -700,7 +803,6 @@ Instead, initialize it when it will be actually needed. "
              org-roam-dailies-capture-today
              org-roam-dailies-goto-yesterday
              org-roam-dailies-capture-yesterday)
-  ;; :hook (org-load . +my/org-init-roam-h)
   :init
   (setq! org-roam-directory               "~/Notes"
          org-roam-graph-max-title-length  40
@@ -722,35 +824,50 @@ Instead, initialize it when it will be actually needed. "
                                                                                             ;; "#+setupfile: setup.org\n"
                                                                                             "* Notes: \n"
                                                                                             "* Etc: \n"))
+                                      :unnarrowed t)
+                                     ("s" "story" plain "%?"
+                                      :if-new (file+head "%<%Y-%m-%d>-${slug}.org" ,(concat "#+title: ${title}\n"
+                                                                                            "#+filetags: :story: \n\n"
+                                                                                            "* ${title} \n"
+                                                                                            "/Short Description/ \n"
+                                                                                            "** Assumptions: \n"
+                                                                                            "1. \n"
+                                                                                            "2. \n"
+                                                                                            "** Acceptance Criteria \n"
+                                                                                            "- Given: \n"
+                                                                                            "- When: \n"
+                                                                                            "- Then: \n"
+                                                                                            "** Etc: \n"))
                                       :unnarrowed t))
         org-roam-dailies-capture-templates `(("d" "default" entry "* %?" :target (file+head "%<%Y-%m-%d-%a>.org" ,(concat "#+title: %<%Y-%m-%d (%A)>\n"
                                                                                                                           "* AM: \n"
                                                                                                                           "* PM: \n")))))
   :config
   (setq org-roam-verbose t
+        org-roam-db-gc-threshold (/ most-positive-fixnum 4) ;; hack -- hopefully fixes occasional out of memory on new laptop
         org-roam-mode-section-functions (list #'org-roam-backlinks-section
                                               ;; #'org-roam-reflinks-section
                                               #'org-roam-unlinked-references-section)))
 #+END_SRC
 ***** package: mathpix
 #+BEGIN_SRC emacs-lisp :lexical yes
-(use-package! mathpix
-  :commands (mathpix-screenshot)
-  :config
-  (setq mathpix-app-id            (password-store-get "mathpix.com/app-id")
-        mathpix-app-key           (password-store-get "mathpix.com/app-key")
-        mathpix-screenshot-method "screencapture -i %s"))
+;; (use-package! mathpix
+;;   :commands (mathpix-screenshot)
+;;   :config
+;;   (setq mathpix-app-id            (password-store-get "mathpix.com/app-id")
+;;         mathpix-app-key           (password-store-get "mathpix.com/app-key")
+;;         mathpix-screenshot-method "screencapture -i %s"))
 #+END_SRC
 ***** package: org-download
 #+BEGIN_SRC emacs-lisp :lexical yes
-(use-package! org-download
-  :commands
-  org-download-dnd
-  org-download-yank
-  org-download-screenshot
-  org-download-clipboard
-  :config
-  (setq org-download-image-org-width 500))
+;; (use-package! org-download
+;;   :commands
+;;   org-download-dnd
+;;   org-download-yank
+;;   org-download-screenshot
+;;   org-download-clipboard
+;;   :config
+;;   (setq org-download-image-org-width 500))
 #+END_SRC
 
 ***** COMMENT package: org-roam-ui
@@ -767,45 +884,26 @@ Instead, initialize it when it will be actually needed. "
           org-roam-ui-open-on-start t))
 ***** package: org-transclusion
 #+begin_src emacs-lisp :lexical yes
-(use-package! org-transclusion
-  :after org
-  :commands (org-transclusion-mode
-             org-transclusion-add
-             org-transclusion-live-sync-start
-             org-transclusion-refresh
-             org-transclusion-add-all
-             org-transclusion-remove
-             org-transclusion-open-source
-             org-transclusion-move-to-source
-             org-transclusion-make-from-link))
+;; (use-package! org-transclusion
+;;   :after org
+;;   :commands (org-transclusion-mode
+;;              org-transclusion-add
+;;              org-transclusion-live-sync-start
+;;              org-transclusion-refresh
+;;              org-transclusion-add-all
+;;              org-transclusion-remove
+;;              org-transclusion-open-source
+;;              org-transclusion-move-to-source
+;;              org-transclusion-make-from-link))
 #+end_src
 
 *** markdown
 #+BEGIN_SRC emacs-lisp :lexical yes
-(setq +markdown-compile-functions '(+markdown-compile-pandoc
-                                    +markdown-compile-marked
-                                    +markdown-compile-markdown
-                                    +markdown-compile-multimarkdown))
+;; (setq +markdown-compile-functions '(+markdown-compile-pandoc
+;;                                     +markdown-compile-marked
+;;                                     +markdown-compile-markdown
+;;                                     +markdown-compile-multimarkdown))
 #+END_SRC
-*** docstrings
-**** COMMENT package: docstr
-#+begin_src emacs-lisp :lexical yes
-(use-package! docstr
-  :init (setq docstr-key-support t)
-  :hook (python-mode . docstr-mode)
-  :custom (docstr-python-style 'numpy)
-  :commands docstr-mode)
-#+end_src
-**** package: numpydoc.el
-#+BEGIN_SRC emacs-lisp :lexical yes
-
-(use-package! numpydoc
-  :after python
-  :commands numpydoc-generate
-  :config
-  (map! :map python-mode-map :localleader
-        :desc "generate docstring" "d" #'numpydoc-generate))
-#+end_src
 
 * Keybindings
 Best-organized section of my config by far. Some of these are from transitioning
@@ -820,9 +918,9 @@ Highlights:
 ** leader key / variables
 #+BEGIN_SRC emacs-lisp :lexical yes
 (setq  doom-leader-key "SPC"
-       doom-localleader-key ","
-       doom-leader-alt-key "C-SPC"
-       doom-localleader-alt-key "C-,")
+       doom-localleader-key "SPC m"
+       doom-leader-alt-key "M-SPC"
+       doom-localleader-alt-key "M-SPC m")
 #+END_SRC
 
 #+BEGIN_SRC emacs-lisp :lexical yes
@@ -859,10 +957,7 @@ Highlights:
 #+BEGIN_SRC emacs-lisp :lexical yes
 (map! :nv [tab]  #'evil-jump-item
       (:when (modulep! :ui workspaces)
-       :g [C-tab] #'+workspace/switch-right)
-
-      :m "C-S-o" #'better-jumper-jump-forward
-      :g "C-s-o" #'+vertico/jump-list)
+       :g [C-tab] #'+workspace/switch-right))
 #+END_SRC
 
 *** multiedit
@@ -885,9 +980,9 @@ Highlights:
 *** buffers and files
 #+begin_src emacs-lisp :lexical yes
 (map! :leader
-      :desc "Search project" "/" #'+default/search-project
+      ;; :desc "Search project" "/" #'+default/search-project
       :desc "Visual expand" "v" #'er/expand-region
-      :desc "Switch buffer" "," #'switch-to-buffer
+      ;; :desc "Switch buffer" "," #'switch-to-buffer
 
       (:prefix ("b" . "buffer")
        :desc "Fallback buffer"        "h"   #'+doom-dashboard/open
@@ -962,11 +1057,11 @@ Highlights:
         :desc "tomorrow's note"    "T"  #'org-roam-dailies-goto-tomorrow
         :desc "yesterday's note"   "Y"  #'org-roam-dailies-goto-yesterday)
 
-       (:prefix ("t" . "transclusion")
-                          "t" #'org-transclusion-mode
-                          "a" #'org-transclusion-add
-                          "A" #'org-transclusion-add-all
-                          "l" #'org-transclusion-make-from-link)
+       ;; (:prefix ("t" . "transclusion")
+       ;;                    "t" #'org-transclusion-mode
+       ;;                    "a" #'org-transclusion-add
+       ;;                    "A" #'org-transclusion-add-all
+       ;;                    "l" #'org-transclusion-make-from-link)
 
        (:prefix ( "g" . "graph")
         ;; :desc "server view"       "s"  (cmd! (unless org-roam-server-mode
@@ -982,17 +1077,17 @@ Highlights:
 
 *** misc package-specific
 #+BEGIN_SRC emacs-lisp :lexical yes
-(map! :leader
-      (:after evil-easymotion
-        :desc "jump" "j" evilem-map)
-      (:after evil-easymotion ;; todo - redundancy still necessary?
-        :prefix "j"
-        "j" #'evil-avy-goto-char-2
-        "o" #'+vertico/jump-list
-        "l" #'evil-avy-goto-line
-        "i" #'consult-imenu
-        (:after lsp-mode
-         "i" #'lsp-ui-imenu)))
+;; (map! :leader
+;;       (:after evil-easymotion
+;;         :desc "jump" "j" evilem-map)
+;;       (:after evil-easymotion ;; todo - redundancy still necessary?
+;;         :prefix "j"
+;;         "j" #'evil-avy-goto-char-2
+;;         "o" #'+vertico/jump-list
+;;         "l" #'evil-avy-goto-line
+;;         "i" #'consult-imenu
+;;         (:after lsp-mode
+;;          "i" #'lsp-ui-imenu)))
 #+END_SRC
 
 ** local

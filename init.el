@@ -1,10 +1,11 @@
 ;;; init.el -*- lexical-binding: t; -*-
 (doom! :completion
-       (company +childframe)      ; the ultimate code completion backend
+       (corfu +orderless +dabbrev)
+       ;; (company +childframe)      ; the ultimate code completion backend
        (vertico +icons)
        :ui
        ;; deft                       ; notational velocity for Emacs
-       zen
+       ;; zen
        doom                       ; what makes DOOM look the way it does
        doom-dashboard             ; a nifty splash screen for Emacs
        ;; ligatures               ; ligatures and symbols to make your code pretty again
@@ -15,7 +16,8 @@
        ophints                    ; highlight the region an operation acts on
        (popup +all                ; tame sudden yet inevitable temporary windows; catch all popups that start with an asterix
               +defaults)          ; default popup rules
-       (treemacs +lsp)                   ; a project drawer, like neotree but cooler
+       (treemacs ;; +lsp
+        )                   ; a project drawer, like neotree but cooler
        vc-gutter                  ; vcs diff in the fringe
        workspaces                 ; tab emulation, persistence & separate workspaces
        ;; (emoji +github +unicode)
@@ -28,13 +30,15 @@
        :editor
        (evil +commands
              +everywhere)         ; come to the dark side, we have cookies
-       lispy
-       file-templates             ; auto-snippets for empty files
+       ;; lispy
+       ;; file-templates             ; auto-snippets for empty files
        fold                       ; (nigh) universal code folding
-       format ;; +onsave          ; automated prettiness
+       (format ; +lsp;; +onsave
+        )          ; automated prettiness
        multiple-cursors           ; editing in many places at once
-       rotate-text                ; cycle region at point between text candidates
-       snippets                   ; my elves. They type so I don't have to
+       ;; rotate-text                ; cycle region at point between text candidates
+       ;; snippets
+                                        ; my elves. They type so I don't have to
        word-wrap                  ; soft wrapping with language-aware indent ;
        ;; parinfer                 ; turn lisp into python, sort of
 
@@ -59,23 +63,25 @@
 
        :tools
        tree-sitter
-       (debugger +lsp) ;; +lsp                         ; FIXME stepping through code, to help you add bugs
-       ;; docker
-       ein                     ; tame Jupyter notebooks with emacs
+       (debugger ;; +lsp
+        )                         ; FIXME stepping through code, to help you add bugs
+       docker
+       ;; ein                     ; tame Jupyter notebooks with emacs
        (eval +overlay)            ; run code, run (also, repls)
        lookup ; helps you navigate your code and documentation ...or in Dash docsets locally
-       ;; (lsp +eglot)
-       (lsp +peek)
-       (magit +forge)             ; a git porcelain for Emacs
-       make                       ; run make tasks from Emacs
+       (lsp +eglot)
+       ;; (lsp +peek)
+       (magit ;; +forge
+        )             ; a git porcelain for Emacs
+       ;; make                       ; run make tasks from Emacs
        pass                       ; password manager for nerds
        pdf                        ; pdf enhancements
-       rgb                        ; creating color strings
-       ;; terraform               ; infrastructure as code
-       upload                     ; map local to remote projects via ssh/ftp
+       ;; rgb                        ; creating color strings
+       terraform               ; infrastructure as code
+       ;; upload                     ; map local to remote projects via ssh/ftp
        ;;tmux                     ; an API for interacting with tmux
        ;;ansible
-       ;;direnv
+       direnv
        ;;editorconfig             ; let someone else argue about tabs vs spaces
        ;;gist                     ; interacting with github gists
        ;;prodigy                  ; FIXME managing external services & code builders
@@ -85,16 +91,16 @@
        tty                        ; improve the terminal Emacs experience
 
        :lang
-       (cc +lsp)                 ; C/C++/Obj-C madness
-       clojure                    ; java with a lisp
+       ;; (cc +lsp)                 ; C/C++/Obj-C madness
+       ;; clojure                    ; java with a lisp
        ;; (csharp +lsp)           ; unity, .NET, and mono shenanigans
        data                       ; config/data formats
        emacs-lisp                 ; drown in parentheses
-       (latex +cdlatex
-              +latexmk)
-       markdown                   ; writing docs for people to ignore
+       ;; (latex +cdlatex
+       ;;        +latexmk)
+       (markdown +grip)                   ; writing docs for people to ignore
        yaml
-       nix                        ; I hereby declare "nix geht mehr!"
+       ;; nix                        ; I hereby declare "nix geht mehr!"
        (org +pretty
             +roam2                 ; organize your plain life in plain text
             ;; +dragndrop
@@ -106,15 +112,17 @@
             ;; +gnuplot
             ;; +pomodoro           ; be fruitful with the tomato technique
             ;; +journal
-            +jupyter)             ; ipython/jupyter support for babel
+            ;; +jupyter
+            )             ; ipython/jupyter support for babel
        (json +tree-sitter)
        (python +lsp
                +tree-sitter
-               +poetry
-               ;; +pyright
+               ;; +poetry
+               ;; +pyenv
+               +pyright
                ) ;;   ; beautiful is better than ugly ;
-       rest                       ; Emacs as a REST client
-       scheme                     ; a fully conniving family of lisps
+       (rest +jq)                       ; Emacs as a REST client
+       ;; scheme                     ; a fully conniving family of lisps
        (sh +fish)
        ;;agda                     ; types of types of types of types...
        ;;assembly                 ; assembly for fun or debugging
@@ -128,39 +136,40 @@
        ;;faust                    ; dsp, but you get to keep your soul
        ;;fsharp                   ; ML stands for Microsoft's Language
        ;;fstar                    ; (dependent) types and (monadic) effects and Z3
-       ;; (go +lsp) ; the hipster dialect
-       (haskell +lsp)         ; a language that's lazier than I am
+       ;; (go +lsp +tree-sitter) ; the hipster dialect
+       (haskell +lsp +tree-sitter)         ; a language that's lazier than I am
        ;;hy                       ; readability of scheme w/ speed of python
        ;;(java +meghanada)        ; the poster child for carpal tunnel syndrome
        ;;javascript               ; all(hope(abandon(ye(who(enter(here))))))
-       (julia +lsp)               ; a better, faster MATLAB
+       ;; (julia +lsp)               ; a better, faster MATLAB
        ;;kotlin                   ; a better, slicker Java(Script)
        ;;lean
        ;;factor
        ;;ledger                   ; an accounting system in Emacs
        ;;lua                      ; one-based indices? one-based indices
        ;;nim                      ; python + lisp at the speed of c
-       (ocaml  +lsp)                      ; an objective camel
+       ;; (ocaml  +lsp)
+                                        ; an objective camel
        ;;perl                     ; write code no one else can comprehend
        ;;php                      ; perl's insecure younger brother
        ;;plantuml                 ; diagrams for confusing people more
        ;;purescript               ; javascript, but functional
        ;;qt                       ; the 'cutest' gui framework ever
-       (racket +lsp +xp)                   ; a DSL for DSLs
-       rst                      ; ReST in peace
+       ;; (racket +lsp +xp)                   ; a DSL for DSLs
+       ;; rst                      ; ReST in peace
        ;;ruby                     ; 1.step {|i| p "Ruby is #{i.even? ? 'love' : 'life'}"}
        ;; (rust +lsp)             ; Fe2O3.unwrap().unwrap().unwrap().unwrap()
        ;;scala                    ; java, but good
        ;;solidity                 ; do you need a blockchain? No.
        ;;swift                    ; who asked for emoji variables?
        ;;terra                    ; Earth and Moon in alignment for performance.
-       web                        ; the tubes
+       (web +lsp +tree-sitter)                        ; the tubes
        :email
        ;;(mu4e +gmail)
        ;;notmuch
        ;;(wanderlust +gmail)
        :app
-       everywhere
+       ;; everywhere
        ;;calendar
        ;;irc                      ; how neckbeards socialize
        ;;(rss +org)               ; emacs as an RSS reader
